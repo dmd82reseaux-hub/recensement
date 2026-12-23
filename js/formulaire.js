@@ -106,10 +106,21 @@
         if (!j || !j.ok) {
           bouton.disabled = false;
           msg.textContent = (j && j.erreur) || "Envoi impossible.";
+          // Session expirée : on en ouvre une nouvelle sans perdre les réponses déjà saisies.
+          if (j && /expirée/.test(j.erreur || "")) {
+            bouton.disabled = true; msg.textContent = "Session expirée : renouvellement en cours, vos réponses sont conservées...";
+            return appel("jeton").then(function (k) {
+              if (!k || !k.ok) { bouton.disabled = false; msg.textContent = (k && k.erreur) || "Envoi impossible."; return; }
+              session.jeton = k.jeton; session.defi = k.defi; session.bits = k.bits;
+              setTimeout(function () { bouton.disabled = false; msg.textContent = "Vous pouvez renvoyer vos réponses."; }, type === "oar" ? 95000 : 35000);
+              msg.textContent = "Session renouvelée, vos réponses sont conservées. Le bouton d'envoi se réactive dans " + (type === "oar" ? "une minute et demie." : "une demi-minute.");
+            });
+          }
           (j && j.erreurs || []).forEach(function (e) { var z = form.querySelector('[data-q="' + e.id + '"] .erreur'); if (z) z.textContent = e.message; });
           return;
         }
-        message("Merci", "Vos réponses ont bien été enregistrées" + (demo ? " (démonstration : rien n'a été envoyé)." : ". Vous pouvez fermer cette page."));
+        message("Merci", "Vos réponses ont bien été enregistrées" + (demo ? " (démonstration : rien n'a été envoyé)." : "." +
+          (j.reference ? " Référence de votre réponse : " + j.reference + ". Conservez-la : elle permet de retrouver votre réponse pour la corriger ou la supprimer." : "") + " Vous pouvez fermer cette page."));
         window.scrollTo(0, 0);
       }).catch(function () { bouton.disabled = false; msg.textContent = "Envoi impossible : vérifiez votre connexion et réessayez."; });
     });
