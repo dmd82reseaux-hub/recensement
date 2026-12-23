@@ -17,7 +17,15 @@
     (enfants || []).forEach(function (c) { if (c) e.appendChild(c); });
     return e;
   }
-  function message(titre, texte) { el.replaceChildren(n("div", { classe: "bloc" }, [n("h2", { texte: titre }), n("p", { texte: texte })])); }
+  function encart() {
+    var it = Q_INTERLOCUTEUR, l = [n("strong", { texte: it.nom }), n("span", { texte: it.titre }), n("span", { texte: it.courriel })];
+    if (it.telephone) l.push(n("span", { texte: it.telephone }));
+    return n("aside", { classe: "bloc interlocuteur" }, [n("p", { classe: "it-titre", texte: "Votre interlocuteur, pour toute question" }), n("div", { classe: "it-lignes" }, l)]);
+  }
+  function message(titre, texte) {
+    el.replaceChildren(n("div", { classe: "bloc" }, [n("h2", { texte: titre }), n("p", { texte: texte })]));
+    if (titre !== "Chargement") el.appendChild(encart());
+  }
 
   if (!def || !/^[A-Za-z0-9-]{8,40}$/.test(cle)) { message("Lien incomplet", "Ce lien ne désigne aucun questionnaire. Utilisez le lien reçu de votre OAR, de votre référent réserve ou de la DMD."); return; }
 
@@ -54,9 +62,7 @@
     var form = n("form", { id: "form-q", novalidate: "novalidate", autocomplete: "off" });
     var intro = Array.isArray(def.intro) ? def.intro.map(function (i) { return n("p", {}, [n("strong", { texte: i.t }), document.createTextNode(" " + i.x)]); }) : [n("p", { texte: def.intro })];
     form.appendChild(n("div", { classe: "bloc" }, [n("h1", { texte: def.titre })].concat(intro)));
-    var it = Q_INTERLOCUTEUR, lignesIt = [n("strong", { texte: it.nom }), n("span", { texte: it.titre }), n("span", { texte: it.courriel })];
-    if (it.telephone) lignesIt.push(n("span", { texte: it.telephone }));
-    form.appendChild(n("aside", { classe: "bloc interlocuteur" }, [n("p", { classe: "it-titre", texte: "Votre interlocuteur, pour toute question" }), n("div", { classe: "it-lignes" }, lignesIt)]));
+    form.appendChild(encart());
     def.sections.forEach(function (s, iS) {
       var bloc = n("div", { classe: "bloc", "data-section": String(iS) }, [n("h2", { texte: s.titre })]);
       s.q.forEach(function (q) {
