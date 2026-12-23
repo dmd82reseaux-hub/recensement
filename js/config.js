@@ -1,2 +1,1 @@
-/* Adresse de l'application web Apps Script du RECENSEMENT (distincte de celle de l'outil Économie 82). Vide : démonstration. */
-var CONFIG = { API: "" };
+var CONFIG = { API: "https://script.google.com/macros/s/AKfycbyEOTKy-i905Qs_FoUCtAEWRaQDZBvbnyWyiSUG2Dz_k9CZQIUWAp_-SvDQ-wYzxjhy/exec" };
